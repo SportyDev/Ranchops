@@ -1,0 +1,43 @@
+# Variables
+SAIL := ./vendor/bin/sail
+
+.PHONY: help up down restart ps bash artisan migrate fresh seed test npm-dev npm-build
+
+help: ## Muestra los comandos disponibles
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+# --- GESTIÓN DE DOCKER ---
+up: ## Levanta los contenedores en segundo plano
+	$(SAIL) up -d
+
+down: ## Detiene y apaga los contenedores
+	$(SAIL) down
+
+restart: ## Reinicia los contenedores
+	$(SAIL) restart
+
+ps: ## Muestra el estado de los contenedores
+	$(SAIL) ps
+
+bash: ## Abre una terminal interactiva dentro del contenedor PHP
+	$(SAIL) bash
+
+# --- BASE DE DATOS Y ARTISAN ---
+migrate: ## Ejecuta las migraciones pendientes
+	$(SAIL) artisan migrate
+
+fresh: ## Reinicia la base de datos y corre los seeders
+	$(SAIL) artisan migrate:fresh --seed
+
+seed: ## Ejecuta los seeders
+	$(SAIL) artisan migrate --seed
+
+test: ## Corre la suite de pruebas automatizadas
+	$(SAIL) test
+
+# --- FRONTEND (ASSETS) ---
+npm-dev: ## Inicia Vite en modo desarrollo (Hot Reload)
+	$(SAIL) npm run dev
+
+npm-build: ## Compila los assets de Tailwind y JS para producción
+	$(SAIL) npm run build

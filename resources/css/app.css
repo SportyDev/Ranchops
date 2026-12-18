@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* Modo Claro Guinda institucional (#5E1B22) */
+        --color-primary: 94 27 34;
+        --color-secondary: 16 185 129;
+
+        --sidebar-w: 256px;
+        --sidebar-collapsed-w: 76px;
+    }
+
+    .dark {
+        /* Modo Oscuro color Vino  (#9B2C3B) */
+        --color-primary: 155 44 59;
+        --color-secondary: 52 211 153;
+    }
+
+
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+
+/* Lógica del Sidebar colapsable (solo escritorio lg+) */
+@media (min-width: 1024px) {
+    body:not(.preload) #sidebar {
+        transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #sidebar {
+        width: var(--sidebar-w);
+    }
+
+    html[data-sidebar="closed"] #sidebar {
+        width: var(--sidebar-collapsed-w);
+    }
+
+    html[data-sidebar="closed"] .hide-on-collapse {
+        display: none !important;
+    }
+
+    html[data-sidebar="closed"] .center-on-collapse {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
