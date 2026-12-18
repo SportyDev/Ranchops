@@ -85,7 +85,74 @@
 document.addEventListener('DOMContentLoaded', () => {
     const isDark = document.documentElement.classList.contains('dark');
     const textColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
 
+    // Plugin para mostrar cantidades arriba de cada barra
+    const barMetricsPlugin = {
+        id: 'barMetrics',
+        afterDatasetsDraw(chart) {
+            const { ctx, data } = chart;
+            const dataset = data.datasets[0];
+            const meta = chart.getDatasetMeta(0);
+
+            ctx.save();
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillStyle = isDark ? '#e2e8f0' : '#334155';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+
+            meta.data.forEach((bar, index) => {
+                const value = Number(dataset.data[index] || 0);
+                if (value <= 0) return;
+
+                ctx.fillText(value, bar.x, bar.y - 5);
+            });
+
+            ctx.restore();
+        }
+    };
+
+    // Plugin para mostrar cantidades en cada rebanada y total al centro de la dona
+    const doughnutMetricsPlugin = {
+        id: 'doughnutMetrics',
+        afterDatasetsDraw(chart) {
+            const { ctx, data } = chart;
+            const dataset = data.datasets[0];
+            const meta = chart.getDatasetMeta(0);
+            const total = dataset.data.reduce((acc, val) => acc + Number(val || 0), 0);
+
+            ctx.save();
+
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            meta.data.forEach((arc, index) => {
+                const value = Number(dataset.data[index] || 0);
+                if (value <= 0) return;
+
+                const { x, y } = arc.tooltipPosition();
+                ctx.fillText(value, x, y);
+            });
+
+            const { left, right, top, bottom } = chart.chartArea;
+            const centerX = (left + right) / 2;
+            const centerY = (top + bottom) / 2;
+
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.fillText(total, centerX, centerY - 6);
+
+            ctx.font = '600 10px sans-serif';
+            ctx.fillStyle = textColor;
+            ctx.fillText('TOTAL', centerX, centerY + 12);
+
+            ctx.restore();
+        }
+    };
+
+    // 1. Actividad Sanitaria (Barras)
     new Chart(document.getElementById('chartVetSalud'), {
         type: 'bar',
         data: {
@@ -93,22 +160,37 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{ data: @js($saludCategorias['datos']), backgroundColor: ['#f43f5e', '#0ea5e9', '#10b981'], borderRadius: 8 }]
         },
         options: {
-            responsive: true, maintainAspectRatio: false,
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 20 } },
             plugins: { legend: { display: false } },
-            scales: { x: { ticks: { color: textColor } }, y: { ticks: { color: textColor }, beginAtZero: true } }
-        }
+            scales: {
+                x: { grid: { display: false }, ticks: { color: textColor } },
+                y: { grid: { color: gridColor }, ticks: { color: textColor }, beginAtZero: true }
+            }
+        },
+        plugins: [barMetricsPlugin]
     });
+
+    // 2. Estado Reproductivo (Dona)
+    const reproLabels = @js($estadoReproductivo['labels']);
+    const reproDatos = @js($estadoReproductivo['datos']);
 
     new Chart(document.getElementById('chartVetRepro'), {
         type: 'doughnut',
         data: {
-            labels: @js($estadoReproductivo['labels']),
-            datasets: [{ data: @js($estadoReproductivo['datos']), backgroundColor: ['#8b5cf6', '#f59e0b', '#64748b'], borderWidth: 0 }]
+            labels: reproLabels.map((label, i) => `${label} (${reproDatos[i] ?? 0})`),
+            datasets: [{ data: reproDatos, backgroundColor: ['#8b5cf6', '#f59e0b', '#64748b'], borderWidth: 0 }]
         },
         options: {
-            responsive: true, maintainAspectRatio: false, cutout: '65%',
-            plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10 } } }
-        }
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11 } } }
+            }
+        },
+        plugins: [doughnutMetricsPlugin]
     });
 });
 </script>

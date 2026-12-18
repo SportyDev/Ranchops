@@ -183,6 +183,52 @@ document.addEventListener('DOMContentLoaded', () => {
     const textColor = isDark ? '#94a3b8' : '#64748b';
     const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
 
+    // Plugin ligero para mostrar las cantidades dentro de cada rebanada y el total al centro
+    const doughnutMetricsPlugin = {
+        id: 'doughnutMetrics',
+        afterDatasetsDraw(chart) {
+            const { ctx, data } = chart;
+            const dataset = data.datasets[0];
+            const meta = chart.getDatasetMeta(0);
+            const total = dataset.data.reduce((acc, val) => acc + Number(val || 0), 0);
+
+            ctx.save();
+
+            // 1. Números sobre cada rebanada (solo si el valor es > 0)
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            meta.data.forEach((arc, index) => {
+                const value = Number(dataset.data[index] || 0);
+                if (value <= 0) return;
+
+                const { x, y } = arc.tooltipPosition();
+                ctx.fillText(value, x, y);
+            });
+
+            // 2. Total en el centro de la dona
+            const { left, right, top, bottom } = chart.chartArea;
+            const centerX = (left + right) / 2;
+            const centerY = (top + bottom) / 2;
+
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.fillText(total, centerX, centerY - 6);
+
+            ctx.font = '600 10px sans-serif';
+            ctx.fillStyle = textColor;
+            ctx.fillText('TOTAL', centerX, centerY + 12);
+
+            ctx.restore();
+        }
+    };
+
+    // Helper para agregar "(cantidad)" a cada etiqueta de la leyenda
+    const formatLegendWithCounts = (labels, datos) =>
+        labels.map((label, i) => `${label} (${datos[i] ?? 0})`);
+
     // 1. Gráfica de Leche (Área/Línea)
     new Chart(document.getElementById('chartAdminLeche'), {
         type: 'line',
@@ -211,13 +257,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 2. Composición del Rebaño (Dona)
+    // 2. Composición del Rebaño (Dona con cantidades)
+    const rebanoLabels = @js($composicion['labels']);
+    const rebanoDatos = @js($composicion['datos']);
+
     new Chart(document.getElementById('chartAdminRebano'), {
         type: 'doughnut',
         data: {
-            labels: @js($composicion['labels']),
+            labels: formatLegendWithCounts(rebanoLabels, rebanoDatos),
             datasets: [{
-                data: @js($composicion['datos']),
+                data: rebanoDatos,
                 backgroundColor: ['#5E1B22', '#8b5cf6', '#f59e0b', '#38bdf8', '#64748b'],
                 borderWidth: 0
             }]
@@ -225,11 +274,12 @@ document.addEventListener('DOMContentLoaded', () => {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '68%',
+            cutout: '62%',
             plugins: {
                 legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11 } } }
             }
-        }
+        },
+        plugins: [doughnutMetricsPlugin]
     });
 
     // 3. Ingresos vs Gastos (Barras agrupadas)
@@ -253,13 +303,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 4. Actividad Sanitaria (Dona)
+    // 4. Actividad Sanitaria (Dona con cantidades)
+    const saludLabels = @js($saludCategorias['labels']);
+    const saludDatos = @js($saludCategorias['datos']);
+
     new Chart(document.getElementById('chartAdminSalud'), {
         type: 'doughnut',
         data: {
-            labels: @js($saludCategorias['labels']),
+            labels: formatLegendWithCounts(saludLabels, saludDatos),
             datasets: [{
-                data: @js($saludCategorias['datos']),
+                data: saludDatos,
                 backgroundColor: ['#f43f5e', '#0ea5e9', '#10b981'],
                 borderWidth: 0
             }]
@@ -267,11 +320,12 @@ document.addEventListener('DOMContentLoaded', () => {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '68%',
+            cutout: '62%',
             plugins: {
                 legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11 } } }
             }
-        }
+        },
+        plugins: [doughnutMetricsPlugin]
     });
 });
 </script>

@@ -4,6 +4,12 @@ Aplicación web para la gestión de ranchos ganaderos. Maneja inventario de cabe
 
 El acceso es privado (sin registro público) y está dividido por roles: `admin`, `veterinario` y `vaquero`.
 
+## Documentación Técnica
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  IMPORTANTE !!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+La arquitectura del sistema, estructura de carpetas, modelo de datos, reglas de negocio y control de roles están detallados en [`docs/ARQUITECTURA.md`] Dentro del Repositorio (./docs/ARQUITECTURA.md).
+
 ## Usuarios de prueba (Seeder)
 
 Al ejecutar las migraciones con `--seed`, se crean estas cuentas. La contraseña para todas es **`password`**:

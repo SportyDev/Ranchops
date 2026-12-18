@@ -46,6 +46,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const textColor = isDark ? '#94a3b8' : '#64748b';
     const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
 
+    const barMetricsPlugin = {
+        id: 'barMetrics',
+        afterDatasetsDraw(chart) {
+            const { ctx, data } = chart;
+            const dataset = data.datasets[0];
+            const meta = chart.getDatasetMeta(0);
+
+            ctx.save();
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillStyle = isDark ? '#e2e8f0' : '#334155';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+
+            meta.data.forEach((bar, index) => {
+                const value = Number(dataset.data[index] || 0);
+                if (value <= 0) return;
+
+                ctx.fillText(`${value} L`, bar.x, bar.y - 5);
+            });
+
+            ctx.restore();
+        }
+    };
+
     new Chart(document.getElementById('chartVaquero7Dias'), {
         type: 'bar',
         data: {
@@ -53,13 +77,16 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{ label: 'Litros', data: @js($serie7Dias), backgroundColor: '#10b981', borderRadius: 8 }]
         },
         options: {
-            responsive: true, maintainAspectRatio: false,
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 20 } },
             plugins: { legend: { display: false } },
             scales: {
                 x: { grid: { display: false }, ticks: { color: textColor } },
                 y: { grid: { color: gridColor }, ticks: { color: textColor }, beginAtZero: true }
             }
-        }
+        },
+        plugins: [barMetricsPlugin]
     });
 });
 </script>
