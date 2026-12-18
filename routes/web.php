@@ -11,15 +11,14 @@ use App\Http\Controllers\ReproduccionController;
 use App\Http\Controllers\SaludController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    // Panel principal
-    Route::get('/', fn () => auth()->check()
+Route::get('/', fn () => auth()->check()
     ? redirect()->route('panel')
     : redirect()->route('login')
 );
 
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Panel principal
+    Route::get('/panel', [PanelController::class, 'index'])->name('panel');
 
     // Inventario
     Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
